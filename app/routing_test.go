@@ -180,22 +180,3 @@ func TestRoutingDownloadChecksPublishedContentBeforeReturningIt(t *testing.T) {
 		})
 	}
 }
-
-func TestCachedListCannotSilentlyChangeWhileKeepingItsChecksum(t *testing.T) {
-	// Arrange: downloaded data and a valid, but different public CIDR.
-	original, err := bundledDataset()
-	if err != nil {
-		t.Fatal(err)
-	}
-	original.Source = []byte("5.45.192.0/24\n")
-	raw, err := json.Marshal(original)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	_, err = decodeRoutingCache(raw)
-
-	if err == nil {
-		t.Fatal("damaged saved list accepted")
-	}
-}

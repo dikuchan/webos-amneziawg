@@ -149,9 +149,6 @@ func handshake(ctx context.Context, awg string) (int64, error) {
 }
 
 func start(ctx context.Context, kit string) (result error) {
-	if _, err := command(ctx, "ip", "link", "show", "awgtest0"); err == nil {
-		return errLegacyActive
-	}
 	if err := closeUpload(); err != nil {
 		return err
 	}

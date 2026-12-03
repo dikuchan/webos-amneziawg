@@ -96,7 +96,7 @@ func prepareRuntime() error {
 			return err
 		}
 	}
-	return migrateInstallation()
+	return nil
 }
 
 var errOperationBusy = errors.New("another AmneziaWG operation is running")

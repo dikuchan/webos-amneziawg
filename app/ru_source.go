@@ -27,11 +27,10 @@ var bundledRoutingList []byte
 var bundledRoutingManifest []byte
 
 type routingDataset struct {
-	Generated time.Time      `json:"generated"`
-	Checked   time.Time      `json:"checked"`
-	Hash      string         `json:"hash"`
-	Prefixes  []netip.Prefix `json:"-"`
-	Source    []byte         `json:"source"`
+	Generated time.Time
+	Hash      string
+	Prefixes  []netip.Prefix
+	Source    []byte
 }
 type routingFileInfo struct {
 	Name string `json:"name"`
@@ -189,20 +188,6 @@ func bundledDataset() (routingDataset, error) {
 		Count:     value.Count,
 		File:      value.File,
 	}, bundledRoutingList)
-}
-
-func decodeRoutingCache(raw []byte) (routingDataset, error) {
-	var cached routingDataset
-	if len(raw) > 256*1024 || json.Unmarshal(raw, &cached) != nil || cached.Generated.IsZero() || len(cached.Hash) != 64 {
-		return routingDataset{}, errors.New("invalid saved routing list")
-	}
-	normalized, err := parseRoutingList(cached.Source)
-	checksum := sha256.Sum256(cached.Source)
-	if err != nil || hex.EncodeToString(checksum[:]) != cached.Hash {
-		return routingDataset{}, errors.New("saved routing list checksum mismatch")
-	}
-	cached.Prefixes = normalized
-	return cached, nil
 }
 
 func fetchRouteFile(ctx context.Context, client *http.Client, url string, limit int) ([]byte, error) {

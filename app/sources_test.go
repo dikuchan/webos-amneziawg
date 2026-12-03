@@ -1,6 +1,8 @@
 package main
 
 import (
+	"encoding/json"
+	"errors"
 	"net/netip"
 	"testing"
 	"time"
@@ -110,5 +112,44 @@ func TestSourceFailureBackoffDoesNotDependOnConfiguredInterval(t *testing.T) {
 	}
 	if !sourceIsDue(24, now.Add(-61*time.Minute), sourceFailed, now) {
 		t.Fatal("failure does not retry after an hour")
+	}
+}
+
+func TestSavedListWithMismatchedChecksumCannotProduceRoutes(t *testing.T) {
+	// Arrange: a saved source whose data changed without updating its checksum.
+	original := []byte("5.45.192.0/24\n")
+	document := routingDocument{
+		Version: 1,
+		Mode:    modeInclude,
+		Sources: []listSource{
+			{
+				Spec: sourceSpec{
+					ID:         "remote",
+					Kind:       sourceRemote,
+					URL:        "https://example.test/ipv4.txt",
+					EveryHours: 24,
+				},
+				Cache: sourceCache{
+					Raw:   []byte("77.88.0.0/18\n"),
+					Hash:  contentHash(original),
+					State: sourceReady,
+				},
+			},
+		},
+	}
+	raw, err := json.Marshal(document)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Act: load the current persisted routing format.
+	loaded, err := decodeRoutingDocument(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Assert: corrupted cached data cannot become usable routing prefixes.
+	if _, err := documentPrefixes(loaded); !errors.Is(err, errListsMissing) {
+		t.Fatal("corrupted saved list became usable routes", err)
 	}
 }

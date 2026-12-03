@@ -64,7 +64,6 @@ export function errorMessage(
   failure: CommandFailure,
 ): MessageKey {
   const output = failure.output;
-  if (output.includes("stop the previous AmneziaWG app")) return "legacyActive";
   if (output.includes("import or update routing lists first"))
     return "listsMissing";
   if (output.includes("ordinary wg0 is active")) return "wgActive";
