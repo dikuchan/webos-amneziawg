@@ -69,19 +69,5 @@ ip link show awg0 >/dev/null
 ip link del awg0
 echo 'PASS: foreign interface is left alone'
 
-# Arrange: pretend an earlier DNS mount is covered by another manager's mount.
-# Existing mount IDs are read; no mount is created or removed by this test.
-STATE=/var/lib/webosbrew/amneziawg/run/dns
-mkdir -p "$STATE"
-cat /proc/sys/kernel/random/boot_id >"$STATE/boot-id"
-printf '/etc/resolv.conf\n' >"$STATE/target"
-awk '$5=="/proc" {print $1; exit}' /proc/self/mountinfo >"$STATE/mount-id"
-# Act / Assert: refuse unmounting the foreign resolver and retain recovery state.
-if "$CTL" stop >/tmp/result 2>&1; then
-  echo 'Foreign DNS guard failed'
-  exit 1
-fi
-test -d "$STATE"
-cmp /etc/resolv.conf /tmp/resolv.expected
-rm -rf "$STATE"
-echo 'PASS: foreign DNS mount is not unmounted; recovery state retained'
+# Check stale mount IDs and foreign resolver ownership using the actual DNS target.
+sh "$ROOT/tests/dns-recovery.sh" /tmp/amneziawg-kit/scripts/dns.sh

@@ -33,6 +33,7 @@ for component in awg amneziawg-go amneziawgctl; do
   "$DOCKER" cp ".build/arm64/bin/$component" "$CLIENT:/tmp/amneziawg-kit/bin/$component"
 done
 "$DOCKER" cp tests/server.sh "$SERVER:/source/tests/server.sh"
+"$DOCKER" cp tests/dns-recovery.sh "$CLIENT:/tmp/dns-recovery.sh"
 "$DOCKER" cp .build/arm64/bin/fixture "$SERVER:/tmp/fixture"
 "$DOCKER" cp .build/arm64/bin/lan-client "$CLIENT:/tmp/lan-client"
 "$DOCKER" cp packaging/. "$CLIENT:/tmp/amneziawg-kit/scripts/"
@@ -165,3 +166,5 @@ CLIENT
 [ "$(sort -u /tmp/awg-feed/peers.log)" = "10.203.7.2" ]
 SERVER
 echo 'PASS: all HTTPS feed requests used the encrypted tunnel'
+
+"$DOCKER" exec "$CLIENT" sh /tmp/dns-recovery.sh /tmp/amneziawg-kit/scripts/dns.sh

@@ -35,8 +35,9 @@ restore_dns() {
   saved_id="$(cat "$STATE/mount-id" 2>/dev/null || true)"
   current_id="$(mount_id "$dns_target")" || return 1
   if [ -n "$saved_id" ]; then
-    if ! awk -v id="$saved_id" '$1 == id {found=1} END {exit !found}' /proc/self/mountinfo; then
-      # Our mount was already removed; leave any replacement mount alone.
+    if ! awk -v id="$saved_id" -v target="$dns_target" '$1 == id && $5 == target {found=1} END {exit !found}' /proc/self/mountinfo; then
+      # Mount IDs may be reused at another path after our DNS mount is removed.
+      # Leave unrelated mounts and any replacement resolver mount alone.
       rm -rf "$STATE" || return 1
       return 0
     fi
